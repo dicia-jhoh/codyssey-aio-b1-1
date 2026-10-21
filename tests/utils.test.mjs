@@ -125,3 +125,11 @@ test('원문 제약: 외부에서 불러오는 것은 폰트(Pretendard)와 아�
     assert.ok(!/\bimport\s|require\(/.test(code), `js/${file}: 외부 모듈 불러오기`);
   }
 });
+
+test('배포 워크플로: 공식 Pages 액션 + 작업 시간 한도', () => {
+  const workflow = read('.github/workflows/pages.yml');
+  assert.match(workflow, /actions\/upload-pages-artifact@v\d/);
+  assert.match(workflow, /actions\/deploy-pages@v\d/);
+  assert.match(workflow, /timeout-minutes:\s*\d+/); // OCR 2차 지적 — 없으면 멈춘 작업이 6시간 러너를 잡는다
+  assert.ok(readdirSync(root).includes('.nojekyll'));
+});
