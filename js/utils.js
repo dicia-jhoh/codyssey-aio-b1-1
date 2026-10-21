@@ -140,9 +140,15 @@ const PortfolioUtils = (() => {
       </ul>
     </article>`;
 
-  /** HTTP 실패 응답 → 사람이 읽을 이유 한 줄. 403/429 + 남은 횟수 0 = 레이트 리밋. */
-  const describeHttpError = (status, { remaining = null, reset = null } = {}) => {
-    if ((status === 403 || status === 429) && (remaining === '0' || status === 429)) {
+  /**
+   * HTTP 실패 응답 → 사람이 읽을 이유 한 줄.
+   * 레이트 리밋 판정: 429, 또는 403 이면서 (남은 횟수 헤더가 0 이거나 본문 message 에 "rate limit").
+   * 헤더를 못 읽는 환경(프록시 등)에서도 본문으로 한 번 더 알아본다.
+   */
+  const describeHttpError = (status, { remaining = null, reset = null, message = '' } = {}) => {
+    const rateLimited =
+      status === 429 || (status === 403 && (remaining === '0' || /rate limit/i.test(String(message ?? ''))));
+    if (rateLimited) {
       const resetSeconds = Number(reset);
       const resetText = Number.isFinite(resetSeconds) && resetSeconds > 0
         ? ` ${new Date(resetSeconds * 1000).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })} 이후`

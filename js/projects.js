@@ -142,10 +142,12 @@
     try {
       const response = await requestRepos(controller.signal);
       if (!response.ok) {
+        const { message = '' } = await response.json().catch(() => ({})); // GitHub 은 실패 이유를 JSON message 로 준다
         throw new Error(
           describeHttpError(response.status, {
             remaining: response.headers.get('x-ratelimit-remaining'),
             reset: response.headers.get('x-ratelimit-reset'),
+            message,
           }),
         );
       }
