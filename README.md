@@ -9,7 +9,7 @@
 ![CSS3](https://img.shields.io/badge/CSS3-Flex%20%C2%B7%20Grid%20%C2%B7%20Variables-1572B6?logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B%20%C2%B7%20no%20framework-F7DF1E?logo=javascript&logoColor=black)
 ![Deps](https://img.shields.io/badge/Dependencies-none%20(Pretendard%20%C2%B7%20Font%20Awesome%20CDN)-6A6A6A)
-![Node tests](https://img.shields.io/badge/Node%20unit%20tests-11%20passed-2EA44F)
+![Node tests](https://img.shields.io/badge/Node%20unit%20tests-12%20passed-2EA44F)
 ![Browser tests](https://img.shields.io/badge/Browser%20tests-22%20passed%20%C2%B7%201%20live%20opt--in-2EA44F)
 ![Bonus](https://img.shields.io/badge/Bonus-3%2F4-FF385C)
 
@@ -142,16 +142,16 @@
    💬 무슨 뜻? 실제 서비스는 늘 성공하지 않는다. 기다리는 중·비었음·실패를 **각각 다른 화면**으로 보여 주는 게 이 과제의 핵심이다. 각 상태의 실제 스크린샷은 [8. 비동기 처리 & API 연동](#8-비동기-처리--api-연동)에 있다.
    🆘 `/` 인데도 에러가 나오면 진짜로 한도를 넘었거나 인터넷이 끊긴 것이다. 메시지에 적힌 시각 이후에 **[다시 시도]** 를 누른다.
 
-7. **(선택) 자동 점검을 돌린다.** Node.js 가 있으면 터미널에서 아래 한 줄로 핵심 함수 11개를 검사한다.
+7. **(선택) 자동 점검을 돌린다.** Node.js 가 있으면 터미널에서 아래 한 줄로 핵심 함수·원문 제약 12가지를 검사한다.
    ```bash
    # tests/ 폴더의 단위 테스트 실행 — 설치할 것 없음
    node --test tests/
    ```
    👀 마지막에 이렇게 나오면 전부 통과다.
    ```text
-   ℹ tests 11
+   ℹ tests 12
    ℹ suites 0
-   ℹ pass 11
+   ℹ pass 12
    ℹ fail 0
    ```
    브라우저까지 띄워 클릭을 대신 해 보는 점검(22개)은 [자동 점검](#-자동-점검) 절에 있다.
@@ -372,7 +372,7 @@ flowchart LR
 ## 10. 배포
 > 🧒 GitHub Pages 는 저장소에 올린 파일을 **그대로 웹사이트로** 띄워 주는 무료 서비스다. 이 사이트는 빌드할 게 없어서 파일만 올리면 된다.
 
-- `.github/workflows/pages.yml` — `main` 에 push 하면 공식 액션 `actions/upload-pages-artifact@v3` → `actions/deploy-pages@v4` 로 저장소 파일을 그대로 배포한다.
+- `.github/workflows/pages.yml` — `main` 에 push 하면(작업 시간 한도 10분) 공식 액션 `actions/upload-pages-artifact@v3` → `actions/deploy-pages@v4` 로 저장소 파일을 그대로 배포한다.
 - `.nojekyll` — Pages 의 기본 가공기(Jekyll)를 꺼서 파일을 손대지 않고 내보낸다.
 - 모든 경로가 상대 경로(`css/style.css`, `images/…`)라 `https://아이디.github.io/저장소이름/` 처럼 하위 폴더에 올라가도 깨지지 않는다.
 
@@ -413,7 +413,7 @@ flowchart LR
 ## 🧪 자동 점검
 사람이 눌러 볼 것을 프로그램이 대신 눌러 보고 결과를 확인한다. 두 종류다.
 
-**① 단위 테스트(Node, 11개)** — 브라우저 없이 `js/utils.js` 의 함수(검증 · 카드 HTML · 필터 · 에러 문구)와 원문 금지 사항(`var` · `onclick` · 인라인 style 0건, script 전부 defer, 외부 리소스는 글꼴·아이콘뿐)을 검사한다. 설치할 것 없음.
+**① 단위 테스트(Node, 12개)** — 브라우저 없이 `js/utils.js` 의 함수(검증 · 카드 HTML · 필터 · 에러 문구), 원문 금지 사항(`var` · `onclick` · 인라인 style 0건, script 전부 defer, 외부 리소스는 글꼴·아이콘뿐), 배포 워크플로 모양을 검사한다. 설치할 것 없음.
 ```bash
 # Node.js 18 이상
 node --test tests/
@@ -487,6 +487,7 @@ AI 코드 리뷰 도구 `ocr review` 로 중간·마지막 두 번 검토받았�
 | 회차 | 범위 | 지적 | 결과 |
 |---|---|---|---|
 | 1차 | 첫 기능 커밋 ~ 타이핑 효과(HTML·CSS·JS 8파일) | 3건 | **3건 반영** — 재현 테스트 3개가 수정 전 코드에서 실패하는 것을 확인한 뒤 고쳤다 |
+| 2차 | 1차 이후 ~ README(수정분·배포 워크플로·테스트·스크린샷 스크립트 8파일) | 1건 | **1건 반영** — 배포 작업에 시간 한도(`timeout-minutes: 10`)가 없다. 단위 테스트로 단언 |
 
 1차 지적과 처리:
 
@@ -568,7 +569,7 @@ AI 코드 리뷰 도구 `ocr review` 로 중간·마지막 두 번 검토받았�
 ├── images/logo.svg · profile.svg
 ├── docs/screenshots/        # desktop · desktop-hero · mobile · mobile-menu · dark · state-*(5)
 ├── tests/
-│   ├── utils.test.mjs       # Node 단위 테스트 11개
+│   ├── utils.test.mjs       # Node 단위 테스트 12개
 │   ├── test_e2e.py          # 브라우저 점검 23개(Playwright)
 │   ├── take_screenshots.py  # 스크린샷 다시 찍기
 │   └── fixtures/repos.json  # 가짜 GitHub 응답
