@@ -1,0 +1,42 @@
+[
+  {
+    "name": "codyssey-a1-1",
+    "html_url": "https://github.com/dicia-jhoh/codyssey-a1-1",
+    "description": null,
+    "fork": false,
+    "language": "Python",
+    "stargazers_count": 5,
+    "forks_count": 0,
+    "updated_at": "2026-10-01T09:00:00Z"
+  },
+  {
+    "name": "codyssey-a1-3",
+    "html_url": "https://github.com/dicia-jhoh/codyssey-a1-3",
+    "description": "할 일 목록 웹앱 <script>alert('xss')</script>",
+    "fork": false,
+    "language": "JavaScript",
+    "stargazers_count": 3,
+    "forks_count": 1,
+    "updated_at": "2026-10-05T09:00:00Z"
+  },
+  {
+    "name": "codyssey-b1-1",
+    "html_url": "https://github.com/dicia-jhoh/codyssey-b1-1",
+    "description": "LLM 기반 업무 자동화",
+    "fork": false,
+    "language": null,
+    "stargazers_count": 2,
+    "forks_count": 0,
+    "updated_at": "2026-09-20T09:00:00Z"
+  },
+  {
+    "name": "forked-library",
+    "html_url": "https://github.com/dicia-jhoh/forked-library",
+    "description": "남의 저장소를 포크한 것 — 카드에서 빠져야 한다",
+    "fork": true,
+    "language": "Python",
+    "stargazers_count": 100,
+    "forks_count": 10,
+    "updated_at": "2026-10-10T09:00:00Z"
+  }
+]
