@@ -1,0 +1,13 @@
+# 운영체제·편집기 부산물
+.DS_Store
+Thumbs.db
+*.swp
+
+# 파이썬·노드 캐시 (테스트 실행 부산물)
+__pycache__/
+*.pyc
+node_modules/
+
+# 로컬 임시 산출물
+*.log
+tmp/
