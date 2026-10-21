@@ -822,15 +822,16 @@ h3 {
 /* 13. 스크롤 애니메이션 ------------------------------------------------------- */
 /* reveal-ready 는 nav.js 가 IntersectionObserver 를 쓸 수 있을 때만 붙인다
    → JS 가 없거나 실패해도 내용이 숨겨진 채로 남지 않는다 */
+/* 숨길 때는 즉시(transition 없음), 나타날 때만 천천히 — 그래야 처음 그려진 내용이 사라지며 깜박이지 않는다 */
 .reveal-ready .reveal {
   opacity: 0;
   transform: translateY(24px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
 .reveal-ready .reveal.is-visible {
   opacity: 1;
   transform: none;
+  transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
 /* 14. 태블릿 (768px 이상) ----------------------------------------------------- */
