@@ -12,7 +12,7 @@
      ?demo=ratelimit  403 + 남은 횟수 0 응답 → 레이트 리밋 에러 상태
    ========================================================================== */
 {
-  const { REPOS_URL, REQUEST_TIMEOUT_MS } = PortfolioConfig;
+  const { GITHUB_USER, REPOS_URL, REQUEST_TIMEOUT_MS } = PortfolioConfig;
   const {
     prepareRepos,
     getLanguageFilters,
@@ -34,6 +34,7 @@
     repos: [],
     error: '',
     filter: 'all',
+    hasMore: false, // 저장소가 100개를 넘어 다음 페이지가 있으면 true
   };
 
   /* ---- 렌더링: 상태 → 화면 --------------------------------------------- */
@@ -73,7 +74,7 @@
   };
 
   const renderProjects = () => {
-    const { status, repos, error, filter } = projectsState;
+    const { status, repos, error, filter, hasMore } = projectsState;
     section.dataset.state = status; // 테스트·스타일이 지금 상태를 읽을 수 있게
     gridEl.setAttribute('aria-busy', String(status === 'loading'));
 
@@ -85,7 +86,10 @@
       return;
     }
 
-    statusEl.textContent = '';
+    // 한 번에 100개까지만 받는다(요청 횟수 한도를 아끼려고 다음 페이지는 부르지 않는다) → 숨기지 않고 알린다
+    statusEl.innerHTML = hasMore
+      ? `<p class="projects-note">최근 수정된 ${repos.length}개만 보여 줍니다. 전체 목록은 <a href="https://github.com/${GITHUB_USER}?tab=repositories" target="_blank" rel="noopener noreferrer">GitHub</a> 에서 볼 수 있습니다.</p>`
+      : '';
     renderFilters();
     gridEl.innerHTML = filterByLanguage(repos, filter).map(renderCardHTML).join('');
   };
@@ -156,11 +160,12 @@
 
       const repos = prepareRepos(data);
       if (requestId !== latestRequest) return;
-      setProjectsState({ status: repos.length ? 'success' : 'empty', repos, filter: 'all' });
+      const hasMore = /rel="next"/.test(response.headers.get('link') ?? '');
+      setProjectsState({ status: repos.length ? 'success' : 'empty', repos, filter: 'all', hasMore });
     } catch (error) {
       if (requestId !== latestRequest) return;
       console.error('[projects] 불러오기 실패:', error);
-      setProjectsState({ status: 'error', repos: [], error: toErrorMessage(error) });
+      setProjectsState({ status: 'error', repos: [], error: toErrorMessage(error), hasMore: false });
     } finally {
       clearTimeout(timer);
     }

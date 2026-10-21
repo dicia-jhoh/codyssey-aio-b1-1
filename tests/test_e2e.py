@@ -170,6 +170,19 @@ class PortfolioE2E(unittest.TestCase):
         self.assertTrue(page.url.endswith("#contact"))
         expect(page.locator("#nav-menu")).to_be_hidden()  # 메뉴를 누르면 닫힌다
 
+    def test_back_button_returns_to_previous_position(self) -> None:
+        # OCR 지적 재현: 스크롤 뒤에 pushState 하면 '이전 기록'에 도착 위치가 저장돼 뒤로 가기가 제자리였다
+        for motion in ("reduce", "no-preference"):
+            with self.subTest(reduced_motion=motion):
+                page = self.open(reduced_motion=motion)
+                page.locator('.nav__menu a[href="#contact"]').click()
+                page.wait_for_function(
+                    "() => Math.abs(document.querySelector('#contact').getBoundingClientRect().top - 64) < 4"
+                )
+                page.go_back()
+                page.wait_for_function("() => window.scrollY < 5")
+                self.assertFalse(page.url.endswith("#contact"))
+
     # ---- 5-3 스크롤 탑 · 5-4 내비 배경 --------------------------------------
     def test_scroll_thresholds_nav_background_and_scroll_top(self) -> None:
         page = self.open(reduced_motion="reduce")
@@ -216,6 +229,16 @@ class PortfolioE2E(unittest.TestCase):
         page = self.open(color_scheme="dark")
         expect(page.locator("html")).to_have_attribute("data-theme", "dark")
         self.assertIsNone(page.evaluate("localStorage.getItem('portfolio-theme')"))
+
+    def test_system_dark_css_fallback_matches_dark_tokens(self) -> None:
+        # OCR 지적 재현: JS 가 data-theme 을 붙이기 전(운영체제 다크)에도 에러·성공색·그림자가 다크 값이어야 한다
+        page = self.open(color_scheme="dark")
+        page.evaluate("document.documentElement.removeAttribute('data-theme')")
+        names = ["--color-danger", "--color-success", "--shadow-card", "--shadow-card-hover", "--color-bg"]
+        read = f"() => {names!r}.map(n => getComputedStyle(document.documentElement).getPropertyValue(n).trim())"
+        fallback = page.evaluate(read)
+        page.evaluate("document.documentElement.setAttribute('data-theme', 'dark')")
+        self.assertEqual(fallback, page.evaluate(read))
 
     # ---- 5-6 스크롤 애니메이션 ---------------------------------------------
     def test_reveal_on_scroll_with_intersection_observer(self) -> None:
@@ -282,6 +305,18 @@ class PortfolioE2E(unittest.TestCase):
         self.assertEqual(page.locator("#projects-grid script").count(), 0)
         expect(cards.first).to_contain_text("<script>alert('xss')</script>")
         self.assertEqual(self.errors, [])
+
+    def test_api_more_than_100_repos_is_announced(self) -> None:
+        # OCR 지적 재현: 100개 넘는 계정은 1페이지만 받는다 → 잘린 사실을 화면에 알린다
+        link = '<https://api.github.com/user/1/repos?per_page=100&page=2>; rel="next"'
+        page = self.open(lambda r: _json(r, FIXTURE, headers={
+            "link": link, "access-control-expose-headers": "Link, X-RateLimit-Remaining"}))
+        self.projects_state(page, "success")
+        expect(page.locator(".projects-note")).to_contain_text("최근 수정된 3개만 보여 줍니다")
+
+        plain = self.open()  # 다음 페이지가 없으면 안내도 없다
+        self.projects_state(plain, "success")
+        expect(plain.locator(".projects-note")).to_have_count(0)
 
     def test_api_empty_state(self) -> None:
         page = self.open(lambda r: _json(r, "[]"))

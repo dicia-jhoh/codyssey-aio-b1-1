@@ -44,8 +44,9 @@
       if (!target) return;
 
       event.preventDefault(); // 브라우저의 "순간 이동" 대신 직접 부드럽게 옮긴다
-      target.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
+      // 기록을 먼저 남겨야 "이전 위치"가 출발점으로 저장된다 → 뒤로 가기가 원래 자리로 돌아온다
       history.pushState(null, '', hash);
+      target.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
 
       // 키보드·스크린리더 사용자도 이동한 위치에서 이어 읽도록 포커스를 옮긴다
       if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
